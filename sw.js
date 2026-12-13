@@ -1,6 +1,6 @@
 // সাইট আপডেট করলে CACHE-এর সংস্করণ (v1 → v2) বদলে দিন
-const CACHE = 'quran-mindmap-v11';
-const PRECACHE = ["./", "./index.html", "./comments.html", "./manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png"];
+const CACHE = 'quran-mindmap-v12';
+const PRECACHE = ["./", "./index.html", "./comments.html", "./manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "data/surahs.js", "data/verses.js", "assets/nikosh.woff2", "assets/bg-light.webp"];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(PRECACHE)).then(() => self.skipWaiting()));
