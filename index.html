@@ -643,7 +643,7 @@ function render(cam){
     box={w:mw+14,h:u};
   }}
   if(ADJ.o[LD]){let mx=box.w,my=box.h; // সাজান মোডে সরানো বক্স: পিতাকে সরালে সন্তানরাও সঙ্গে সরে
-    V.forEach(n=>{const o=offOf(n),p=n.p;n.ox=(p?p.ox:0)+(o?o[0]:0);n.oy=(p?p.oy:0)+(o?o[1]:0);n.x+=n.ox;n.y+=n.oy;mx=Math.max(mx,n.x+n.ww+14);my=Math.max(my,n.y+n.hh)});
+    V.forEach(n=>{const o=offOf(n),p=n.p&&S.has(n.p)?n.p:null;n.ox=(p?p.ox:0)+(o?o[0]:0);n.oy=(p?p.oy:0)+(o?o[1]:0);n.x+=n.ox;n.y+=n.oy;mx=Math.max(mx,n.x+n.ww+14);my=Math.max(my,n.y+n.hh)});
     box={w:mx,h:my}}
   const leaving=prev.filter(n=>!S.has(n)),LS=new Set(leaving);
   all.forEach(n=>{if(!S.has(n)&&!LS.has(n))n.el.style.display='none'});
