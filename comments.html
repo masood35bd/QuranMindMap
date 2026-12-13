@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-EQD1CHYJLZ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-EQD1CHYJLZ');
+</script>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')==='dark'?'dark':'light'}catch(e){document.documentElement.dataset.theme='light'}</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#013833">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="কুরআন মাইন্ডম্যাপ">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}</script>
+<title>পাঠকদের মন্তব্য — কুরআনের মাইন্ডম্যাপ</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Bengali:wght@400;600;700&family=Noto+Sans+Bengali:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--fb:'Noto Sans Bengali','Kalpurush','SolaimanLipi',system-ui,sans-serif;--fh:'Noto Serif Bengali',serif;--bg:#fff;--panel:#fff;--ink:#000;--mut:#444;--line:#e2ded0;--acc:#0e5c46;--gold:#b98a2e}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101613;--panel:#19221d;--ink:#e9efe8;--mut:#93a197;--line:#33413a;--acc:#2f9a78;--gold:#d8ad55}}
+:root[data-theme="dark"]{--bg:#101613;--panel:#19221d;--ink:#e9efe8;--mut:#93a197;--line:#33413a;--acc:#2f9a78;--gold:#d8ad55}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--fb);line-height:1.65;display:flex;flex-direction:column;min-height:100vh}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--panel)}
+h1{margin:0;font:700 40px/1.2 var(--fh);color:var(--acc);margin-inline-end:auto}
+h1 small{display:block;font:400 12px var(--fb);color:var(--mut);margin-top:2px}
+.back{display:inline-block;text-decoration:none;font-size:14px;padding:6px 14px;border:1px solid var(--line);border-radius:8px;color:var(--ink);background:var(--bg)}
+.back:hover{border-color:var(--acc)}
+main{flex:1;width:100%;max-width:1100px;margin:0 auto;padding:14px;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px;align-items:start}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.card h2{margin:0 0 10px;font:700 17px/1.4 var(--fh)}
+#lc{display:flex;flex-direction:column;height:calc(100vh - 200px);min-height:340px}
+.scroll{overflow-y:auto;flex:1;min-height:0;padding-right:8px;scrollbar-width:thin;scrollbar-color:var(--acc) transparent}
+.scroll::-webkit-scrollbar{width:8px}.scroll::-webkit-scrollbar-thumb{background:var(--acc);border-radius:8px}.scroll::-webkit-scrollbar-track{background:transparent}
+#fcard{position:sticky;top:12px}
+.row{margin-bottom:10px}
+.row label{display:block;font-size:12.5px;color:var(--mut);margin-bottom:3px}
+input,textarea{width:100%;font:inherit;font-size:14.5px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+textarea{resize:vertical}
+.st{min-height:20px;font-size:13.5px;margin:2px 0 8px}
+button{font:inherit;font-size:14.5px;padding:7px 18px;border:1px solid var(--acc);border-radius:8px;background:var(--acc);color:#fff;cursor:pointer}
+button:disabled{opacity:.6;cursor:default}
+button.ghost{background:var(--bg);color:var(--ink);border-color:var(--line)}
+.cm{border-bottom:1px solid var(--line);padding:12px 2px}
+.cm:last-child{border-bottom:0}
+.cm .nm{font-weight:700}
+.cm .tm{font-size:12.5px;color:var(--mut);margin-left:8px}
+.cm .tx{margin-top:4px;white-space:pre-wrap;overflow-wrap:anywhere}
+.empty,.more{text-align:center;color:var(--mut);padding:14px 0}
+footer{border-top:1px solid var(--line);padding:10px 16px;font-size:15px;color:var(--mut);background:var(--panel)}
+footer a{color:var(--ink)}
+footer strong{color:var(--ink)}
+.soc{display:flex;gap:8px;align-items:center}
+.soc a{display:inline-flex;line-height:0;border-radius:7px;transition:transform .15s}
+.soc a:hover{transform:translateY(-2px)}
+.fl{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+@media(max-width:760px){main{grid-template-columns:1fr}#lc{height:60vh}#fcard{position:static}}
+@media(max-width:560px){h1{font-size:28px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>কুরআনের মাইন্ডম্যাপ<small>পাঠকদের মন্তব্য ও মতামত</small></h1>
+  <a class="back" id="back" href="./">← মাইন্ডম্যাপে ফিরুন</a>
+</header>
+<main>
+  <section class="card" id="lc">
+    <h2>সবার মন্তব্য <span id="cnt" style="font-weight:400;color:var(--mut);font-size:14px"></span></h2>
+    <div id="list" class="scroll"><div class="empty">লোড হচ্ছে…</div><div class="more" id="more" hidden><button class="ghost" id="mb" type="button">আরও দেখুন</button></div></div>
+  </section>
+
+  <section class="card" id="fcard">
+    <h2>আপনার মন্তব্য / মতামত লিখুন</h2>
+    <div class="row"><label for="n">নাম (ঐচ্ছিক — না দিলে "বেনামী" দেখাবে)</label><input id="n" maxlength="80" autocomplete="name"></div>
+    <div class="row"><label for="e">ইমেইল (ঐচ্ছিক — প্রকাশ করা হবে না)</label><input id="e" type="email" maxlength="120" autocomplete="email"></div>
+    <div class="row"><label for="m">মন্তব্য *</label><textarea id="m" rows="5" maxlength="2000" placeholder="এখানে লিখুন…"></textarea></div>
+    <input id="h" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;opacity:0">
+    <div class="st" id="st" role="status"></div>
+    <button id="send" type="button">মন্তব্য পাঠান</button>
+  </section>
+</main>
+<footer><div class="fl"><span><strong>© ড. মুহাম্মদ মাসউদ</strong> · ইমেইলঃ <a href="mailto:mindmapquran@gmail.com">mindmapquran@gmail.com</a></span>
+<div class="soc">
+<a href="https://www.facebook.com/md.masood/" target="_blank" rel="noopener noreferrer" aria-label="Facebook" title="Facebook"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><rect width="24" height="24" rx="12" fill="#1877F2"/><path fill="#fff" d="M13.5 21v-8h2.7l.4-3.2h-3.1V7.9c0-.9.3-1.5 1.6-1.5h1.6V3.5c-.3 0-1.3-.1-2.4-.1-2.4 0-4 1.4-4 4.1v2.3H7.6V13h2.7v8h3.2z"/></svg></a>
+<a href="https://mdmasood.blogspot.com/" target="_blank" rel="noopener noreferrer" aria-label="Blogspot" title="Blogspot"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><rect width="24" height="24" rx="12" fill="#FF5722"/><rect x="5" y="5" width="14" height="14" rx="4.5" fill="#fff"/><rect x="8.5" y="9.3" width="7" height="2.2" rx="1.1" fill="#FF5722"/><rect x="8.5" y="13" width="5" height="2.2" rx="1.1" fill="#FF5722"/></svg></a>
+<a href="https://www.youtube.com/@engrmdmasood" target="_blank" rel="noopener noreferrer" aria-label="YouTube" title="YouTube"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><rect width="24" height="24" rx="12" fill="#FF0000"/><path fill="#fff" d="M9.5 7.8v8.4l7-4.2z"/></svg></a>
+</div></div></footer>
+
+<script>
+/* ========== সেটিংস ========== */
+// Google Apps Script ওয়েব অ্যাপের ঠিকানা (…/exec) এখানে বসান। (apps-script-Code.gs ফাইলের নির্দেশনা দেখুন)
+const API_URL='https://script.google.com/macros/s/AKfycbyJE8KyOddKWj0__1u_cvRek-js3W_YWHKOA7PaGumgAMRQFuS6KwlYTf4eWGG6H1U/exec';
+// মূল মাইন্ডম্যাপ পেইজের ঠিকানা — শুধু শেষ ভরসা হিসেবে (সাধারণত মূল পেইজ থেকে এলে নিজে নিজেই ঠিক ঠিকানা পায়)
+const MAP_URL='./';
+// true হলে "যাচাইয়ের পর প্রকাশিত হবে" বার্তা দেখাবে (Code.gs-এ AUTO_APPROVE=false থাকলে true রাখুন)
+const MODERATED=true;
+/* ============================ */
+const $=s=>document.querySelector(s);
+/* ভাষা: মূল পেইজে বাছাই করা ভাষা (localStorage 'lang') অনুযায়ী */
+let EN=false;try{EN=localStorage.getItem('lang')==='en'}catch(e){}
+const D={'পাঠকদের মন্তব্য — কুরআনের মাইন্ডম্যাপ':'Readers\' comments — Quran Mind Map','কুরআনের মাইন্ডম্যাপ':'Quran Mind Map','পাঠকদের মন্তব্য ও মতামত':'Readers\' comments and feedback','← মাইন্ডম্যাপে ফিরুন':'← Back to the mind map','সবার মন্তব্য':'All comments','আপনার মন্তব্য / মতামত লিখুন':'Write your comment / feedback','নাম (ঐচ্ছিক — না দিলে "বেনামী" দেখাবে)':'Name (optional — shown as "Anonymous" if left blank)','ইমেইল (ঐচ্ছিক — প্রকাশ করা হবে না)':'Email (optional — will not be published)','মন্তব্য *':'Comment *','এখানে লিখুন…':'Write here…','মন্তব্য পাঠান':'Send comment','লোড হচ্ছে…':'Loading…','আরও দেখুন':'Show more','© ড. মুহাম্মদ মাসউদ':'© Dr. Muhammad Masood','ইমেইলঃ':'Email:','· ইমেইলঃ':'· Email:','বেনামী':'Anonymous',
+'এখনও কোনো মন্তব্য প্রকাশিত হয়নি।':'No comments have been published yet.','এখনও কোনো মন্তব্য প্রকাশিত হয়নি। প্রথম মন্তব্যটি আপনিই লিখুন!':'No comments have been published yet. Be the first to write one!','মন্তব্য লোড করা যায়নি। ইন্টারনেট দেখে পেইজটি রিফ্রেশ করুন।':'Could not load comments. Check your internet connection and refresh the page.','অনুগ্রহ করে মন্তব্য লিখুন।':'Please write a comment.','একটু অপেক্ষা করে আবার পাঠান।':'Please wait a moment and send again.','আপনার ইমেইল অ্যাপ খুলছে — সেখান থেকে "Send" চাপুন।':'Your email app is opening — press "Send" there.','পাঠানো হচ্ছে…':'Sending…','ধন্যবাদ! আপনার মন্তব্য যাচাইয়ের পর এখানে প্রকাশিত হবে।':'Thank you! Your comment will be published here after review.','ধন্যবাদ! আপনার মন্তব্য পাঠানো হয়েছে।':'Thank you! Your comment has been sent.','পাঠানো যায়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।':'Could not send. Check your internet connection and try again.','ধন্যবাদ!':'Thank you!'};
+const TR=s=>EN&&D[s]!==undefined?D[s]:s;
+if(EN){document.documentElement.lang='en';document.title=TR(document.title);
+  document.querySelectorAll('body *').forEach(el=>{if(el.closest('script,#list .cm'))return;
+    if(el.placeholder)el.placeholder=TR(el.placeholder);
+    el.childNodes.forEach(t=>{if(t.nodeType===3&&t.nodeValue.trim()){const k=t.nodeValue.trim();t.nodeValue=t.nodeValue.replace(k,TR(k))}})})}
+// মাইন্ডম্যাপে ফেরার ঠিকানা: মূল পেইজ থেকে ?back= হিসেবে আসে (না এলে মনে রাখা ঠিকানা/রেফারার, শেষে MAP_URL)
+function mapUrl(){
+  const ok=u=>{try{const x=new URL(u,location.href);return(x.protocol===location.protocol&&x.host===location.host)?x.href:null}catch(e){return null}};
+  let b=ok(new URLSearchParams(location.search).get('back'));
+  try{if(b)localStorage.setItem('mmBack',b);else b=ok(localStorage.getItem('mmBack'))}catch(e){}
+  if(!b&&document.referrer)b=ok(document.referrer);
+  return b||MAP_URL;
+}
+$('#back').href=mapUrl();
+
+const PAGE=20;let all=[],shown=0;
+const fmt=iso=>{try{return new Date(iso).toLocaleDateString(EN?'en-GB':'bn-BD',{year:'numeric',month:'long',day:'numeric'})}catch(e){return''}};
+function addMore(){
+  const list=$('#list'),more=$('#more');
+  if(shown===0)[...list.children].forEach(x=>{if(x!==more)x.remove()});
+  all.slice(shown,shown+PAGE).forEach(c=>{
+    const d=document.createElement('div');d.className='cm';
+    const h=document.createElement('div'),n=document.createElement('span'),t=document.createElement('span'),x=document.createElement('div');
+    n.className='nm';n.textContent=c.name||TR('বেনামী');t.className='tm';t.textContent=fmt(c.time);
+    x.className='tx';x.textContent=c.message; // textContent: কোনো HTML চলবে না
+    h.append(n,t);d.append(h,x);list.insertBefore(d,more);
+  });
+  shown=Math.min(all.length,shown+PAGE);
+  $('#more').hidden=shown>=all.length;
+}
+async function load(){
+  const list=$('#list');
+  const msg=t=>{[...list.children].forEach(x=>{if(x.id!=='more')x.remove()});const d=document.createElement('div');d.className='empty';d.textContent=TR(t);list.insertBefore(d,$('#more'))};
+  if(!API_URL){msg('এখনও কোনো মন্তব্য প্রকাশিত হয়নি।');return}
+  try{
+    const r=await fetch(API_URL,{cache:'no-store'}),j=await r.json();
+    all=(j&&j.comments)||[];$('#cnt').textContent=all.length?(EN?'('+all.length+')':'('+all.length.toLocaleString('bn-BD')+'টি)'):'';
+    if(!all.length)msg('এখনও কোনো মন্তব্য প্রকাশিত হয়নি। প্রথম মন্তব্যটি আপনিই লিখুন!');
+    else{shown=0;addMore()}
+  }catch(e){msg('মন্তব্য লোড করা যায়নি। ইন্টারনেট দেখে পেইজটি রিফ্রেশ করুন।')}
+}
+$('#mb').onclick=addMore;
+// নিচে স্ক্রল করলে আপনা-আপনি আরও মন্তব্য আসে
+$('#list').addEventListener('scroll',e=>{const l=e.target;if(l.scrollTop+l.clientHeight>=l.scrollHeight-60&&shown<all.length)addMore()});
+
+const st=$('#st'),btn=$('#send');
+const say=(t,ok)=>{st.textContent=TR(t);st.style.color=ok===true?'#2e7d32':ok===false?'#c62828':'var(--mut)'};
+btn.onclick=async()=>{
+  const hp=$('#h').value;
+  if(hp){say('ধন্যবাদ!',true);return} // স্প্যাম ফাঁদ
+  const name=$('#n').value.trim(),email=$('#e').value.trim(),message=$('#m').value.trim();
+  if(!message){say('অনুগ্রহ করে মন্তব্য লিখুন।',false);$('#m').focus();return}
+  try{const l=+localStorage.getItem('lastPost')||0;if(Date.now()-l<30000){say('একটু অপেক্ষা করে আবার পাঠান।',false);return}}catch(e){}
+  if(!API_URL){ // সেটআপ না হলে ইমেইলে
+    location.href='mailto:mindmapquran@gmail.com?subject='+encodeURIComponent('কুরআনের মাইন্ড ম্যাপ — মন্তব্য')+'&body='+encodeURIComponent('নাম: '+(name||'-')+'\nইমেইল: '+(email||'-')+'\n\n'+message);
+    say('আপনার ইমেইল অ্যাপ খুলছে — সেখান থেকে "Send" চাপুন।',true);return;
+  }
+  btn.disabled=true;say('পাঠানো হচ্ছে…');
+  try{
+    await fetch(API_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},
+      body:JSON.stringify({name,email,message,page:location.href,hp})});
+    try{localStorage.setItem('lastPost',String(Date.now()))}catch(e){}
+    $('#m').value='';
+    say(MODERATED?'ধন্যবাদ! আপনার মন্তব্য যাচাইয়ের পর এখানে প্রকাশিত হবে।':'ধন্যবাদ! আপনার মন্তব্য পাঠানো হয়েছে।',true);
+    try{gtag('event','comment_submit')}catch(e){}
+    if(!MODERATED)setTimeout(load,1500);
+  }catch(e){say('পাঠানো যায়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।',false)}
+  btn.disabled=false;
+};
+load();
+</script>
+</body>
+</html>
