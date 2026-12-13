@@ -79,7 +79,8 @@ mark{background:#ffe600;color:#1f2a24;border-radius:3px;padding:0 2px}
 .bgp .sw2:hover,.bgp .sw2.on{border-color:var(--acc);box-shadow:0 0 0 2px color-mix(in srgb,var(--acc) 35%,transparent)}
 .bgp input[type=color]{width:20px;height:20px;padding:0;border:1px solid var(--line);border-radius:5px;background:var(--panel);cursor:pointer}
 .bgp #bgr{padding:2px 7px;font-size:12px;line-height:1.2}
-.bgp #th{padding:2px 8px;font-size:12px;line-height:1.3}
+.bgp #th,.bgp #pic{padding:2px 8px;font-size:12px;line-height:1.3}
+.bgp #pic[aria-pressed=false]{opacity:.55;text-decoration:line-through}
 .sw{position:relative;display:block}
 .fgp{width:80px;padding:4px;gap:4px}
 .sw select{width:100%;-webkit-appearance:none;appearance:none;padding-left:var(--pl);padding-right:12px;text-overflow:ellipsis;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23888' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 4px center;background-size:8px 5px}
@@ -137,7 +138,7 @@ header>*:not(h1){align-self:stretch}
 header .grp,header .sb{justify-content:center;align-content:center;box-sizing:border-box}
 header button:not(.sw2),header select,header input:not([type=color]){box-sizing:border-box;font-family:var(--fb);font-size:13px;font-weight:400;line-height:1.2}
 header .grp button:not(.sw2),header .grp select,header .sb input,header .sb #nx{height:28px;padding-top:0;padding-bottom:0}
-header .bgp #bgr,header .bgp #th{height:24px}
+header .bgp #bgr,header .bgp #th,header .bgp #pic{height:24px}
 header .sw::after,header #cnt,header .grp,header select option{font-family:var(--fb);font-size:13px;font-weight:400}
 header .fgp select,header .fgp .sw::after{font-size:12px}
 #fab{position:absolute;right:28px;bottom:12px;z-index:7;display:flex;flex-direction:column;gap:8px}
@@ -172,7 +173,9 @@ footer .fbtn{background:var(--bg)}
 #qhist .qi button:hover{color:#c62828}
 #qhist .qc{border-top:1px solid var(--line);margin-top:4px;padding:6px 8px 3px;color:var(--mut);font-size:12px;cursor:pointer;text-align:right}
 #qhist .qc:hover{color:#c62828}
-/* নোডের ছোট ছবি (জীবের মুখ ছাড়া) */
+/* নোডের ছোট ছবি (জীবের মুখ ছাড়া); 'ছবি' বাটনে বন্ধ করা যায় */
+#stage.noimg .n>.ni{display:none}
+#stage.noimg .n.hasi{min-height:0}
 .n>.ni{float:left;width:34px;height:34px;margin:-2px 8px -2px -2px;pointer-events:none}
 .n.d1>.ni{width:52px;height:52px;margin:-4px 10px -4px -4px}
 .n.hasi{min-height:40px}
@@ -210,7 +213,7 @@ footer .fbtn{background:var(--bg)}
 
 <div class="grp v"><button id="ea">সব খুলুন</button><button id="ca">সব বন্ধ</button></div>
 <div class="grp g2"><button id="zi" aria-label="বড় করুন">＋</button><button id="zo" aria-label="ছোট করুন">－</button><button id="ft">⤢ ফিট</button><div class="bww" title="বক্সের দৈর্ঘ্য (ডাবল-ক্লিকে ডিফল্ট)"><button type="button" id="bwm" aria-label="বক্স একটু ছোট করুন" title="বক্স একটু ছোট করুন">−</button><input type="range" id="bw" min="50" max="250" step="5" value="100" aria-label="বক্সের দৈর্ঘ্য"><button type="button" id="bwp" aria-label="বক্স একটু বড় করুন" title="বক্স একটু বড় করুন">＋</button></div></div><div class="grp bgp" title="ব্যাকগ্রাউন্ড কালার"><button type="button" class="sw2" data-c="#ffffff" style="background:#ffffff" aria-label="সাদা"></button><button type="button" class="sw2" data-c="#fbf6e9" style="background:#fbf6e9" aria-label="হালকা হলুদ"></button><button type="button" class="sw2" data-c="#eaf5ee" style="background:#eaf5ee" aria-label="হালকা সবুজ"></button><button type="button" class="sw2" data-c="#e8f1fb" style="background:#e8f1fb" aria-label="হালকা নীল"></button><button type="button" class="sw2" data-c="#1a1f1c" style="background:#1a1f1c" aria-label="গাঢ়"></button>
-<input type="color" id="bgc" aria-label="নিজের পছন্দের রং" title="নিজের পছন্দের রং"><button id="bgr" type="button" title="ডিফল্ট রং" aria-label="ডিফল্ট রং">↺</button><button id="th" aria-label="থিম বদলান"></button><div class="bgr2" title="ব্যাকগ্রাউন্ড ছবির দৃশ্যমানতা (ডাবল-ক্লিকে ডিফল্ট)">🖼<input type="range" id="bgs" min="0" max="300" step="10" value="100" aria-label="ব্যাকগ্রাউন্ড ছবির দৃশ্যমানতা"><input id="bgv" type="text" inputmode="numeric" autocomplete="off" value="১০০%" aria-label="ব্যাকগ্রাউন্ড ছবির দৃশ্যমানতা (শতাংশ)" title="ক্লিক করে শতাংশ লিখুন (০–৩০০)"></div></div>
+<input type="color" id="bgc" aria-label="নিজের পছন্দের রং" title="নিজের পছন্দের রং"><button id="bgr" type="button" title="ডিফল্ট রং" aria-label="ডিফল্ট রং">↺</button><button id="th" aria-label="থিম বদলান"></button><button id="pic" type="button" aria-pressed="true" title="নোডের ছবি দেখান বা লুকান">🏞 ছবি</button><div class="bgr2" title="ব্যাকগ্রাউন্ড ছবির দৃশ্যমানতা (ডাবল-ক্লিকে ডিফল্ট)">🖼<input type="range" id="bgs" min="0" max="300" step="10" value="100" aria-label="ব্যাকগ্রাউন্ড ছবির দৃশ্যমানতা"><input id="bgv" type="text" inputmode="numeric" autocomplete="off" value="১০০%" aria-label="ব্যাকগ্রাউন্ড ছবির দৃশ্যমানতা (শতাংশ)" title="ক্লিক করে শতাংশ লিখুন (০–৩০০)"></div></div>
 <div class="sb"><div class="qw"><input id="q" type="search" placeholder="খুঁজুন…" autocomplete="off"><span id="cnt"></span></div><div class="sr"><button id="nx" aria-label="পরের ফলাফল" title="পরের ফলাফল">▶</button><button id="lng" type="button"></button></div></div>
 </header>
 <div id="view"><div id="vs"><div id="vt"></div></div><div id="stage"><svg id="lk"></svg></div><div id="fab"><button id="farr" type="button" aria-pressed="false" aria-label="বক্স সাজান" title="বক্স সাজান: বক্স টেনে সরান, ডান কিনারা টেনে প্রস্থ বদলান"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button id="fund" type="button" hidden disabled aria-label="শেষ পরিবর্তন বাতিল করুন" title="শেষ পরিবর্তন বাতিল করুন (একটি একটি করে)">↺</button><button id="farr0" type="button" hidden aria-label="সাজানো আগের মতো করুন" title="সব বক্সের অবস্থান ও প্রস্থ আগের মতো করুন">✕</button><button id="fbars" type="button" aria-label="হেডার ও ফুটার দেখান বা লুকান" title="হেডার ও ফুটার দেখান/লুকান"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button><button id="ffs" type="button" aria-label="ফুলস্ক্রিন" title="ফুলস্ক্রিন"><svg id="ffsi" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div>
@@ -527,7 +530,7 @@ const D={'কুরআনের মাইন্ডম্যাপ':'Quran Mind M
 '© ড. মুহাম্মদ মাসউদ':'© Dr. Muhammad Masood','ইমেইলঃ':'Email:','📖 মাইন্ড ম্যাপ কী?':'📖 What is a mind map?','💬 মতামত দিন':'💬 Give feedback','মাইন্ড ম্যাপ কী':'What is a Mind Map','বন্ধ করুন':'Close','✕ বন্ধ':'✕ Close',
 'আল-কুরআন':'Al-Quran','আল-কুরআন (সব সূরা)':'Al-Quran (all surahs)','কিছু পাওয়া যায়নি':'Nothing found','আগে একটি সূরা বাছাই করুন':'Select a surah first','বাছাই করা সূরার সব নোড খুলুন':'Expand all nodes of the selected surah',
 '☀️ লাইট':'☀️ Light','🌙 ডার্ক':'🌙 Dark','ডিফল্ট':'Default','কুরআনের মাইন্ড ম্যাপ':'Quran Mind Map','সেভ করা যায়নি: ':'Could not save: ','প্রসঙ্গকথা':'Note','প্রসঙ্গকথা: ':'Note: ','আয়াত':'Ayah','আগের খোঁজ':'Recent searches','মুছুন':'Remove','সব ইতিহাস মুছুন':'Clear all history'};
-Object.assign(D,{'বক্স সাজান':'Arrange boxes','বক্স সাজান: বক্স টেনে সরান, ডান কিনারা টেনে প্রস্থ বদলান':'Arrange boxes: drag a box to move it, drag its right edge to change its width','সাজানো আগের মতো করুন':'Reset arrangement','সব বক্সের অবস্থান ও প্রস্থ আগের মতো করুন':'Reset all box positions and widths','সব বক্সের অবস্থান ও প্রস্থ আগের মতো করবেন?':'Reset all box positions and widths?','শেষ পরিবর্তন বাতিল করুন':'Undo last change','শেষ পরিবর্তন বাতিল করুন (একটি একটি করে)':'Undo last change (one at a time)'});
+Object.assign(D,{'বক্স সাজান':'Arrange boxes','বক্স সাজান: বক্স টেনে সরান, ডান কিনারা টেনে প্রস্থ বদলান':'Arrange boxes: drag a box to move it, drag its right edge to change its width','সাজানো আগের মতো করুন':'Reset arrangement','সব বক্সের অবস্থান ও প্রস্থ আগের মতো করুন':'Reset all box positions and widths','সব বক্সের অবস্থান ও প্রস্থ আগের মতো করবেন?':'Reset all box positions and widths?','শেষ পরিবর্তন বাতিল করুন':'Undo last change','🏞 ছবি':'🏞 Pictures','🏞 ছবি নেই':'🏞 No pictures','নোডের ছবি দেখান বা লুকান':'Show or hide node pictures','শেষ পরিবর্তন বাতিল করুন (একটি একটি করে)':'Undo last change (one at a time)'});
 const TR=s=>EN()?(D[s]!==undefined?D[s]:s):s;
 
 const NB=n=>n.toLocaleString(EN()?'en-US':'bn-BD'),W=d=>d==0?190:d==1?230:d==2?250:270,GX=30,GY=10;
@@ -1221,6 +1224,10 @@ const showTh=()=>{$('#th').textContent=isDark()?TR('☀️ লাইট'):TR('�
   try{RT.dataset.theme=localStorage.getItem('theme')==='dark'?'dark':'light'}catch(e){RT.dataset.theme='light'}
 $('#th').onclick=()=>{const n=isDark()?'light':'dark';RT.dataset.theme=n;showTh();try{localStorage.setItem('theme',n)}catch(e){}};
 mq.onchange=showTh;showTh();
+/* নোডের ছবি দেখানো/লুকানো (পছন্দ মনে রাখা হয়) */
+{const b=$('#pic');let on=true;try{on=localStorage.getItem('mmImg')!=='0'}catch(e){}
+ const set=v=>{on=v;stage.classList.toggle('noimg',!on);b.setAttribute('aria-pressed',String(on));b.textContent=TR(on?'🏞 ছবি':'🏞 ছবি নেই')};
+ set(on);self.updPic=()=>set(on);b.onclick=()=>{set(!on);try{localStorage.setItem('mmImg',on?'1':'0')}catch(e){};if(root){INSTANT=true;render();INSTANT=false}}}
 
 const FONTS=[[TR('ডিফল্ট'),''],['Noto Sans Bengali','Noto Sans Bengali','Noto+Sans+Bengali:wght@400;600;700'],['Noto Serif Bengali','Noto Serif Bengali','Noto+Serif+Bengali:wght@400;600;700'],['Anek Bangla','Anek Bangla','Anek+Bangla:wght@400;600;700'],['Baloo Da 2','Baloo Da 2','Baloo+Da+2:wght@400;600;700'],['Atma','Atma','Atma:wght@400;600;700'],['Tiro Bangla','Tiro Bangla','Tiro+Bangla'],['Nikosh','Nikosh','']];
 const fsel=$('#fsel');FONTS.forEach((f,i)=>fsel.add(new Option(f[0],i)));
@@ -1296,7 +1303,8 @@ if(T.k<.6&&DIR=='r'){T.k=.6;apply()}
 
 /* ===== ভাষা পরিবর্তন ===== */
 const I18N=new WeakMap(),MMBN=$('#mmd .mb').innerHTML;
-function trDom(){
+function trDom(){trDom0();if(self.updPic)updPic()}
+function trDom0(){
   const roots=[document.querySelector('header'),document.querySelector('footer'),$('#fab'),$('#mmd .mh')];
   roots.forEach(R=>{
     R.querySelectorAll('*').forEach(el=>{if(el.closest('#sel,#fsel,#dsel,#sub,#cnt,#th,#lng'))return;
