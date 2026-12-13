@@ -172,6 +172,11 @@ footer .fbtn{background:var(--bg)}
 #qhist .qi button:hover{color:#c62828}
 #qhist .qc{border-top:1px solid var(--line);margin-top:4px;padding:6px 8px 3px;color:var(--mut);font-size:12px;cursor:pointer;text-align:right}
 #qhist .qc:hover{color:#c62828}
+/* নোডের ছোট ছবি (জীবের মুখ ছাড়া) */
+.n>.ni{float:left;width:34px;height:34px;margin:-2px 8px -2px -2px;pointer-events:none}
+.n.d1>.ni{width:52px;height:52px;margin:-4px 10px -4px -4px}
+.n.hasi{min-height:40px}
+#stage[data-dir=m] .n.ml>.ni{float:right;margin:-2px -2px -2px 8px}
 /* মাইন্ডম্যাপ (✳) ধাঁচ */
 .br{stroke:none;fill:hsl(var(--hue) 68% 50%)}
 #stage[data-dir=m] .n.d1{font-size:19px;padding:14px 20px;border:3px solid #1f2a24;border-radius:6px;background:#fff59d;color:#1f2a24;box-shadow:3px 3px 0 rgba(0,0,0,.18);text-align:center}
@@ -539,7 +544,7 @@ const offOf=n=>{const o=ADJ.o[LD];return o&&o[n._pa]||null};
 let OPENSET=null; // ভাষা বদলের সময় যে নোডগুলো খোলা ছিল
 function load(){
   stage.querySelectorAll('.n').forEach(e=>e.remove());all=[];
-  root={t:TR('আল-কুরআন'),c:SURAHS.map(s=>{const top=s.tree,r=top.length>1&&!top[0].c.length?{t:top[0].t,e:top[0].e,c:top.slice(1)}:top[0];r.sid=s.id;return r})};
+  root={t:TR('আল-কুরআন'),c:SURAHS.map(s=>{const top=s.tree,r=top.length>1&&!top[0].c.length?{t:top[0].t,e:top[0].e,img:top[0].img,c:top.slice(1)}:top[0];r.sid=s.id;return r})};
   const FRAG=document.createDocumentFragment();
   (function build(n,p,d,hue){
     const T0=EN()&&n.e!=null?n.e:n.t,m=T0.match(/^([\s\S]*?)\s*\[([০-৯0-9][^\]]*)\]\s*$/);
@@ -547,6 +552,7 @@ function load(){
     const el=document.createElement('div');el._n=n;n.el=el;
     el.className='n d'+Math.min(d,3)+(n.c.length?' c1':'');
     el.style.setProperty('--hue',hue);el.style.zIndex=20-d;el.style.maxWidth=d>=2?'calc('+W(d)+'px*var(--nbw,1))':W(d)+'px'; /* সূরার নামের বক্স (ও মূল বক্স) স্লাইডারে বদলায় না */
+    if(n.img){const im=new Image();im.className='ni';im.src=n.img;im.alt='';im.decoding='async';im.width=im.height=d==1?52:34;el.append(im);el.classList.add('hasi')} /* নোডের ছোট ছবি */
     const s=document.createElement('span');
     el.append(s);fillText(n,'');setW(n);
     if(n.ref){const b=document.createElement('em');b.textContent=n.ref;b.dataset.r=n.ref;el.append(b)}
@@ -718,7 +724,7 @@ function go(i){
   $('#cnt').textContent=NB(hi+1)+'/'+NB(hits.length);
 }
 function fillText(n,q){
-  const sp=n.el.firstChild,tx=n.text,B=n.B||[];sp.textContent='';
+  const sp=n.el.querySelector(':scope>span'),tx=n.text,B=n.B||[];sp.textContent='';
   const M=[];if(q){const low=tx.toLowerCase(),ql=q.toLowerCase();let i=0,k;while((k=low.indexOf(ql,i))>=0){M.push([k,k+ql.length]);i=k+ql.length}}
   const hi=n.cm?tx.indexOf('#'):-1,inr=(R,i)=>R.some(r=>i>=r[0]&&i<r[1]);
   let i=0;
@@ -1015,6 +1021,7 @@ async function snapCanvas(opt){
   const walk=(el,K)=>{
     boxOf(el,K);
     el.childNodes.forEach(c=>{
+      if(c.nodeType===1&&c.tagName==='IMG'){const r=c.getBoundingClientRect();if(r.width>0&&c.complete&&c.naturalWidth)try{ctx.drawImage(c,r.left-vr.left,r.top-vr.top,r.width,r.height)}catch(e){}return}
       if(c.nodeType===1)walk(c,K);
       else if(c.nodeType===3&&c.nodeValue.trim())textOf(c,K);
     });
