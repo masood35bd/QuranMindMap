@@ -172,6 +172,19 @@ footer .fbtn{background:var(--bg)}
 #qhist .qi button:hover{color:#c62828}
 #qhist .qc{border-top:1px solid var(--line);margin-top:4px;padding:6px 8px 3px;color:var(--mut);font-size:12px;cursor:pointer;text-align:right}
 #qhist .qc:hover{color:#c62828}
+/* মাইন্ডম্যাপ (✳) ধাঁচ */
+.br{stroke:none;fill:hsl(var(--hue) 68% 50%)}
+#stage[data-dir=m] .n.d1{font-size:19px;padding:14px 20px;border:3px solid #1f2a24;border-radius:6px;background:#fff59d;color:#1f2a24;box-shadow:3px 3px 0 rgba(0,0,0,.18);text-align:center}
+#stage[data-dir=m] .n.d2,#stage[data-dir=m] .n.d3{background:transparent;border:0;box-shadow:none;border-radius:0;padding:2px 8px 6px;color:hsl(var(--hue) 70% 27%)}
+#stage[data-dir=m] .n.d2{font-size:16px;font-weight:700}
+#stage[data-dir=m] .n.ml{text-align:right}
+#stage[data-dir=m] .n.d2.c1,#stage[data-dir=m] .n.d3.c1{padding-inline-end:14px}
+#stage[data-dir=m] .n.ml.c1{padding-inline-end:8px;padding-inline-start:14px}
+#stage[data-dir=m] .n.d2>.tg,#stage[data-dir=m] .n.d3>.tg{top:auto;bottom:-11px;margin-top:0;right:-14px;left:auto}
+#stage[data-dir=m] .n.ml>.tg{right:auto;left:-14px}
+#stage[data-dir=m] .n.d1>.tg{right:-12px}
+:root[data-theme=dark] #stage[data-dir=m] .n.d2,:root[data-theme=dark] #stage[data-dir=m] .n.d3{color:hsl(var(--hue) 75% 78%)}
+#view.arr #stage[data-dir=m] .n.ml>.tg{left:-30px}
 /* বক্স সাজান মোড: টেনে সরানো ও ডান কিনারা টেনে প্রস্থ বদলানো */
 .n>.rz{display:none;position:absolute;top:0;bottom:0;right:-6px;width:12px;cursor:ew-resize;touch-action:none;z-index:3}
 #view.arr .n>.rz{display:block}
@@ -514,7 +527,7 @@ const TR=s=>EN()?(D[s]!==undefined?D[s]:s):s;
 
 const NB=n=>n.toLocaleString(EN()?'en-US':'bn-BD'),W=d=>d==0?190:d==1?230:d==2?250:270,GX=30,GY=10;
 const OIND=50,OOFF=32;
-let DIR='r',root,all=[],T={x:0,y:0,k:1},hits=[],hi=-1,box={w:0,h:0};
+let DIR='r',LD='r',root,all=[],T={x:0,y:0,k:1},hits=[],hi=-1,box={w:0,h:0};
 const apply=()=>{stage.style.transform=`translate(${Math.round(T.x)}px,${Math.round(T.y)}px) scale(${T.k})`;hideTip();updateBar()};
 /* ===== বক্স সরানো ও প্রস্থ বদলানো (সাজান মোড); নোডের পথ (_pa) অনুযায়ী localStorage-এ থাকে; অবস্থান প্রতিটি "খুলবে" দিকের জন্য আলাদা ===== */
 let ARR=false,INSTANT=false,ADJ={w:{},o:{}};
@@ -522,7 +535,7 @@ try{const a=JSON.parse(localStorage.getItem('mmAdj')||'null');if(a&&a.w&&a.o)ADJ
 const saveAdj=()=>{try{Object.keys(ADJ.w).length||Object.values(ADJ.o).some(o=>Object.keys(o).length)?localStorage.setItem('mmAdj',JSON.stringify(ADJ)):localStorage.removeItem('mmAdj')}catch(e){}};
 const setW=n=>{const w=ADJ.w[n._pa],st=n.el.style;if(w){st.width=w+'px';st.maxWidth='none';st.boxSizing='border-box'}else{st.width=st.boxSizing='';st.maxWidth=n.d>=2?'calc('+W(n.d)+'px*var(--nbw,1))':W(n.d)+'px'}};
 const UNDO=[],pushUndo=()=>{UNDO.push(JSON.stringify(ADJ));if(UNDO.length>100)UNDO.shift();const u=document.getElementById('fund');if(u)u.disabled=false};
-const offOf=n=>{const o=ADJ.o[DIR];return o&&o[n._pa]||null};
+const offOf=n=>{const o=ADJ.o[LD];return o&&o[n._pa]||null};
 let OPENSET=null; // ভাষা বদলের সময় যে নোডগুলো খোলা ছিল
 function load(){
   stage.querySelectorAll('.n').forEach(e=>e.remove());all=[];
@@ -552,27 +565,61 @@ let raf=0;
 const REDUCE=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
 const paint=n=>{n.el.style.transform=`translate(${Math.round(n.cx)}px,${Math.round(n.cy)}px) scale(${.1+.9*n.co})`;n.el.style.opacity=Math.min(1,n.co*2.5)};
+/* ===== মাইন্ডম্যাপ (✳) ধাঁচ: মোটা থেকে সরু বাঁকা শাখা, লেখা শাখার উপর ===== */
+const BW=d=>d<=2?13:d==3?7.5:d==4?4.5:3; // ধাপ অনুযায়ী শাখার পুরুত্ব
+function branch(n,q,sc){
+  const sd=n.side||1,ctr=q.d<=1,A=ctr?[sd>0?q.cx+q.ww:q.cx,q.cy+q.hh/2]:[sd>0?q.cx+q.ww:q.cx,q.cy+q.hh],
+    B=[sd>0?n.cx:n.cx+n.ww*sc,n.cy+n.hh*sc/2+n.hh/2],C=[sd>0?n.cx+n.ww*sc:n.cx,B[1]],
+    w0=(ctr?BW(2)*1.25:BW(q.d))/2,w1=BW(n.d)/2,w2=w1*.55,dx=(B[0]-A[0])*.5,U=[],D=[];
+  const add=(x,y,tx,ty,w)=>{const l=Math.hypot(tx,ty)||1,nx=-ty/l*w,ny=tx/l*w;U.push([x+nx,y+ny]);D.push([x-nx,y-ny])};
+  for(let i=0;i<=14;i++){const t=i/14,m=1-t,
+      x=m*m*m*A[0]+3*m*m*t*(A[0]+dx)+3*m*t*t*(B[0]-dx)+t*t*t*B[0],y=m*m*m*A[1]+3*m*m*t*A[1]+3*m*t*t*B[1]+t*t*t*B[1],
+      tx=3*m*m*dx+6*m*t*(B[0]-dx-A[0]-dx)+3*t*t*dx,ty=6*m*t*(B[1]-A[1]);
+    add(x,y,tx||1e-6*sd,ty,w0+(w1-w0)*t)}
+  add(C[0],C[1],sd,0,w2);
+  const f=v=>v[0].toFixed(1)+' '+v[1].toFixed(1);
+  return 'M'+U.map(f).join('L')+'L'+D.reverse().map(f).join('L')+'Z';
+}
 function links(L){
   let p='';
+  if(LD=='m'){L.forEach(n=>{const q=n.p;if(!q||n.d<2)return;
+      p+=`<path class="br" style="--hue:${n.hue};opacity:${Math.min(1,n.co*2.5,q.co*2.5)}" d="${branch(n,q,.1+.9*n.co)}"/>`});
+    svg.innerHTML=p;updateBar();return}
   L.forEach(n=>{const q=n.p;if(!q)return;
     let x1,y1,x2,y2;const sc=.1+.9*n.co;
-    if(DIR=='o'&&n.d>=3){x1=q.cx+OOFF;y1=q.cy+q.hh;x2=n.cx;y2=n.cy+n.hh/2;
+    if(LD=='o'&&n.d>=3){x1=q.cx+OOFF;y1=q.cy+q.hh;x2=n.cx;y2=n.cy+n.hh/2;
       p+=`<path class="lk" style="--hue:${n.hue};opacity:${Math.min(1,n.co*2.5,q.co*2.5)}" d="M${x1} ${y1}C${x1} ${y2} ${x1} ${y2} ${x2} ${y2}"/>`;return}
-    if(DIR=='r'||DIR=='o'){x1=q.cx+q.ww;y1=q.cy+q.hh/2;x2=n.cx;y2=n.cy+n.hh/2}
-    else if(DIR=='l'){x1=q.cx;y1=q.cy+q.hh/2;x2=n.cx+n.ww*sc;y2=n.cy+n.hh/2}
-    else if(DIR=='d'){x1=q.cx+q.ww/2;y1=q.cy+q.hh;x2=n.cx+n.ww*sc/2;y2=n.cy+n.hh/2-n.hh*sc/2}
+    if(LD=='r'||LD=='o'){x1=q.cx+q.ww;y1=q.cy+q.hh/2;x2=n.cx;y2=n.cy+n.hh/2}
+    else if(LD=='l'){x1=q.cx;y1=q.cy+q.hh/2;x2=n.cx+n.ww*sc;y2=n.cy+n.hh/2}
+    else if(LD=='d'){x1=q.cx+q.ww/2;y1=q.cy+q.hh;x2=n.cx+n.ww*sc/2;y2=n.cy+n.hh/2-n.hh*sc/2}
     else{x1=q.cx+q.ww/2;y1=q.cy;x2=n.cx+n.ww*sc/2;y2=n.cy+n.hh/2+n.hh*sc/2}
-    const V2=DIR=='d'||DIR=='u',m=V2?(y1+y2)/2:(x1+x2)/2,
+    const V2=LD=='d'||LD=='u',m=V2?(y1+y2)/2:(x1+x2)/2,
       d=V2?`M${x1} ${y1}C${x1} ${m} ${x2} ${m} ${x2} ${y2}`:`M${x1} ${y1}C${m} ${y1} ${m} ${y2} ${x2} ${y2}`;
     p+=`<path class="lk" style="--hue:${n.hue};opacity:${Math.min(1,n.co*2.5,q.co*2.5)}" d="${d}"/>`});
   svg.innerHTML=p;updateBar();
 }
+function layoutM(S,V){
+  V.forEach(n=>{n.side=0});
+  const GXm=n=>n.d<=2?56:34,GYm=6,H=n=>n._h;
+  const hgt=n=>{n._h=n.hh;if(n.open&&n.c.length){let t=0;n.c.forEach(c=>t+=hgt(c)+GYm);n._h=Math.max(n.hh,t-GYm)}return n._h};
+  const put=(n,top,sd)=>{n.side=sd;n.el.classList.toggle('ml',sd<0);n.y=top+(H(n)-n.hh)/2;
+    if(!n.open||!n.c.length)return;let t=0;n.c.forEach(c=>t+=H(c)+GYm);t-=GYm;let y=top+(H(n)-t)/2;
+    n.c.forEach(c=>{c.x=sd>0?n.x+n.ww+GXm(c):n.x-GXm(c)-c.ww;put(c,y,sd);y+=H(c)+GYm})};
+  S.x=0;S.y=-S.hh/2;S.el.classList.remove('ml');
+  const k=Math.ceil(S.c.length/2),R=S.open?S.c.slice(0,k):[],Lf=S.open?S.c.slice(k):[];
+  [[R,1],[Lf,-1]].forEach(([arr,sd])=>{let t=0;arr.forEach(c=>t+=hgt(c)+GYm*3);t-=GYm*3;let y=-t/2;
+    arr.forEach(c=>{c.x=sd>0?S.ww+GXm(c):-GXm(c)-c.ww;put(c,y,sd);y+=H(c)+GYm*3})});
+  let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;V.forEach(n=>{x0=Math.min(x0,n.x-16);y0=Math.min(y0,n.y-12);x1=Math.max(x1,n.x+n.ww+16);y1=Math.max(y1,n.y+n.hh+12)});
+  V.forEach(n=>{n.x-=x0;n.y-=y0});box={w:x1-x0,h:y1-y0};
+}
 function render(cam){
   const prev=all.filter(n=>n.cx!==undefined&&n.el.style.display!=='none'),P=new Set(prev);
-  const V=vis(root),S=new Set(V);
+  const S0=DIR=='m'?root.c.find(s=>s.open):null;LD=DIR=='m'?(S0?'m':'r'):DIR;stage.dataset.dir=LD;
+  const V=S0?vis(S0):vis(root),S=new Set(V);if(!S0)V.forEach(n=>n.el.classList.remove('ml'));
   V.forEach(n=>{n.el.style.display='';n.el.style.pointerEvents=''});
   V.forEach(n=>{n.ww=n.el.offsetWidth;n.hh=n.el.offsetHeight;n.el.classList.toggle('open',n.open);if(n.tg)n.tg.textContent=n.open?'−':NB(n.c.length)});
-  const VERT=DIR=='d'||DIR=='u',OW=n=>VERT?n.ww:n.hh,OH=DIR=='o',DP=n=>VERT?n.hh:n.ww,GC=VERT?14:GY,GD=VERT?46:GX;
+  if(LD=='m')layoutM(S0,V);else{
+  const VERT=LD=='d'||LD=='u',OW=n=>VERT?n.ww:n.hh,OH=LD=='o',DP=n=>VERT?n.hh:n.ww,GC=VERT?14:GY,GD=VERT?46:GX;
   // ৪র্থ ধাপ (সূরার সন্তানের সন্তান) থেকে নিচে-সাজানো মোডে সন্তানদের মোট উচ্চতা
   const blkH=n=>{let t=0;(function w(m){if(m.open)m.c.forEach(c=>{t+=c.hh+GY;w(c)})})(n);return t};
   const CR=n=>OW(n)+(OH&&n.d==2&&n.open&&n.c.length?blkH(n):0);
@@ -586,7 +633,7 @@ function render(cam){
     u=Math.max(u,n.u+CR(n)+GC);
   })(root);
   V.forEach(n=>{n.v=n.p?n.p.v+DP(n.p)+GD:0;dm=Math.max(dm,n.v+DP(n))});
-  V.forEach(n=>{const v=DIR=='l'||DIR=='u'?dm-n.v-DP(n):n.v;if(VERT){n.x=n.u;n.y=v}else{n.x=v;n.y=n.u}});
+  V.forEach(n=>{const v=LD=='l'||LD=='u'?dm-n.v-DP(n):n.v;if(VERT){n.x=n.u;n.y=v}else{n.x=v;n.y=n.u}});
   box=VERT?{w:u+14,h:dm}:{w:dm+14,h:u};
   if(OH){ // ৪র্থ ধাপ থেকে: সন্তানরা পিতার নিচে, সামান্য ডানে সরিয়ে একটির নিচে আরেকটি
     V.forEach(A=>{if(A.d!=2||!A.open||!A.c.length)return;
@@ -594,8 +641,8 @@ function render(cam){
       (function w(m){if(m.open)m.c.forEach(c=>{c.x=c.p.x+OIND;c.y=yy;yy+=c.hh+GY;w(c)})})(A)});
     let mw=0;V.forEach(n=>mw=Math.max(mw,n.x+n.ww));
     box={w:mw+14,h:u};
-  }
-  if(ADJ.o[DIR]){let mx=box.w,my=box.h; // সাজান মোডে সরানো বক্স: পিতাকে সরালে সন্তানরাও সঙ্গে সরে
+  }}
+  if(ADJ.o[LD]){let mx=box.w,my=box.h; // সাজান মোডে সরানো বক্স: পিতাকে সরালে সন্তানরাও সঙ্গে সরে
     V.forEach(n=>{const o=offOf(n),p=n.p;n.ox=(p?p.ox:0)+(o?o[0]:0);n.oy=(p?p.oy:0)+(o?o[1]:0);n.x+=n.ox;n.y+=n.oy;mx=Math.max(mx,n.x+n.ww+14);my=Math.max(my,n.y+n.hh)});
     box={w:mx,h:my}}
   const leaving=prev.filter(n=>!S.has(n)),LS=new Set(leaving);
@@ -607,10 +654,10 @@ function render(cam){
   const up=(n,set)=>{let a=n.p;while(a&&!set.has(a))a=a.p;return a||root};
   // পিতা বক্সের টগল-নোডের (+/−) অবস্থান; সন্তান বক্স এখান থেকে বের হয় ও এখানেই মিলিয়ে যায়
   const bp=(a,x,y,n)=>{let px,py;
-    if(DIR=='o'&&n.d>=3&&a.d>=2)return[x+OOFF,y+a.hh-n.hh/2];
-    if(DIR=='r'||DIR=='o'){px=x+a.ww;py=y+a.hh/2}else if(DIR=='l'){px=x;py=y+a.hh/2}
-    else if(DIR=='d'){px=x+a.ww/2;py=y+a.hh}else{px=x+a.ww/2;py=y}
-    return[px-(DIR=='r'||DIR=='o'?0:DIR=='l'?n.ww*.1:n.ww*.05),py-n.hh/2]};
+    if(LD=='o'&&n.d>=3&&a.d>=2)return[x+OOFF,y+a.hh-n.hh/2];
+    if(LD=='r'||LD=='o'){px=x+a.ww;py=y+a.hh/2}else if(LD=='l'){px=x;py=y+a.hh/2}
+    else if(LD=='d'){px=x+a.ww/2;py=y+a.hh}else{px=x+a.ww/2;py=y}
+    return[px-(LD=='r'||LD=='o'?0:LD=='l'?n.ww*.1:n.ww*.05),py-n.hh/2]};
   V.forEach(n=>{
     if(!P.has(n)){const a=up(n,P),q=bp(a,a.cx,a.cy,n);n.cx=q[0];n.cy=q[1];n.co=0;paint(n)}
     n.sx=n.cx;n.sy=n.cy;n.so=n.co;n.tx=n.x;n.ty=n.y;n.to=1});
@@ -628,13 +675,13 @@ function render(cam){
 }
 function fitTarget(){
   const cw=view.clientWidth,ch=view.clientHeight,k=Math.max(.4,Math.min(1,(cw-40)/box.w,(ch-40)/box.h));
-  const far=DIR=='l'||DIR=='u',V2=DIR=='d'||DIR=='u';
-  const dp=(size,tot)=>far?size-tot*k-20:20,cr=(size,tot)=>tot*k<size?(size-tot*k)/2:20;
+  const far=LD=='l'||LD=='u',V2=LD=='d'||LD=='u';
+  const dp=(size,tot)=>LD=='m'?cr(size,tot):far?size-tot*k-20:20,cr=(size,tot)=>tot*k<size?(size-tot*k)/2:20;
   return V2?{x:cr(cw,box.w),y:dp(ch,box.h),k}:{x:dp(cw,box.w),y:cr(ch,box.h),k};
 }
 function fit(){Object.assign(T,fitTarget());apply()}
 function camFor(n,k,x,y,center){
-  const H=view.clientHeight,Wd=view.clientWidth,L=vis(n),V2=DIR=='d'||DIR=='u',far=DIR=='l'||DIR=='u';
+  const H=view.clientHeight,Wd=view.clientWidth,L=vis(n),V2=LD=='d'||LD=='u',far=LD=='l'||LD=='u';
   let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;
   L.forEach(d=>{x0=Math.min(x0,d.x);x1=Math.max(x1,d.x+d.ww);y0=Math.min(y0,d.y);y1=Math.max(y1,d.y+d.hh)});
   const ax=(lo,hi,size,off,ctr,isFar,nlo,nhi)=>{
@@ -655,6 +702,7 @@ function camFor(n,k,x,y,center){
 function syncSel(){const o=root.c.findIndex(s=>s.open);$('#sel').value=o<0?'-1':o;updEa()}
 function toggle(n){
   if(!n.c.length)return;
+  if(DIR=='m'&&n.d==1){root.c.forEach(s=>{if(s!==n)s.open=false});n.open=!n.open;if(n.open)n.c.forEach(c=>c.open=false);render(fitTarget);syncSel();return}
   const sx=n.cx*T.k+T.x,sy=n.cy*T.k+T.y;n.open=!n.open;
   render(()=>n.open?camFor(n,T.k,sx-n.x*T.k,sy-n.y*T.k,false):{x:sx-n.x*T.k,y:sy-n.y*T.k,k:T.k});
   if(n.d==1)syncSel();
@@ -747,7 +795,7 @@ function selFocus(){const i=+$('#sel').value,s=root.c[i];if(!(i>=0)||!s)return n
   const cw=view.clientWidth,ch=view.clientHeight,k=Math.max(.4,Math.min(1,(cw-40)/(x1-x0),(ch-40)/(y1-y0)));
   const fx=(lo,hi,size,nlo,nhi)=>(hi-lo)*k<=size-40?(size-(hi-lo)*k)/2-lo*k:size/2-(nlo+nhi)/2*k;
   let x=fx(x0,x1,cw,s.x,s.x+s.ww),y=fx(y0,y1,ch,s.y,s.y+s.hh);
-  if((x1-x0)*k>cw-40||DIR=='r'||DIR=='l'||DIR=='o')x=(DIR=='l'?cw-20-x1*k:20-x0*k); /* পাশাপাশি বিন্যাসে সূরা পর্দার বাম দিকে */
+  if((x1-x0)*k>cw-40||LD=='r'||LD=='l'||LD=='o')x=(LD=='l'?cw-20-x1*k:20-x0*k); /* পাশাপাশি বিন্যাসে সূরা পর্দার বাম দিকে */
   if((y1-y0)*k>ch-40&&DIR=='u')y=ch-20-y1*k;
   return{x,y,k}}
 $('#ft').onclick=()=>render(()=>selFocus()||fitTarget());
@@ -923,6 +971,7 @@ async function snapCanvas(opt){
     if(!inN(pa[0],pa[1])||!inN(pb[0],pb[1]))return; // দুই প্রান্তের বক্সই থাকলে তবেই রেখা
     const cs=getComputedStyle(pth);
     ctx.globalAlpha=(parseFloat(cs.strokeOpacity)||1)*(parseFloat(cs.opacity)||1);
+    if(pth.classList.contains('br')){ctx.fillStyle=cs.fill;ctx.fill(new Path2D(d));return}
     ctx.strokeStyle=cs.stroke;ctx.lineWidth=parseFloat(cs.strokeWidth)||1.8;ctx.lineCap='round';
     ctx.stroke(new Path2D(d));
   });
@@ -1085,7 +1134,7 @@ view.onpointermove=e=>{
     const n=dg.n;if(!dg.mv){pushUndo();dg.mv=1;n.el.classList.add('drag');hideTip();hideCTip()}
     if(dg.rz){ADJ.w[n._pa]=Math.max(60,Math.round(dg.w0+(e.clientX-dg.x0)/T.k));setW(n);
       cancelAnimationFrame(rzr);rzr=requestAnimationFrame(()=>{INSTANT=true;render();INSTANT=false})}
-    else{const ddx=dx/T.k,ddy=dy/T.k,o=ADJ.o[DIR]=ADJ.o[DIR]||{},c=o[n._pa]||[0,0];
+    else{const ddx=dx/T.k,ddy=dy/T.k,o=ADJ.o[LD]=ADJ.o[LD]||{},c=o[n._pa]||[0,0];
       c[0]=Math.round((c[0]+ddx)*10)/10;c[1]=Math.round((c[1]+ddy)*10)/10;o[n._pa]=c;
       vis(n).forEach(m=>{m.x+=ddx;m.y+=ddy;m.cx+=ddx;m.cy+=ddy;paint(m)});links(vis(root))}
     return}
@@ -1215,11 +1264,12 @@ function syncGrpW(){
 try{document.fonts.ready.then(syncGrpW)}catch(e){}
 addEventListener('resize',syncGrpW);addEventListener('load',syncGrpW);syncGrpW();
 
-const DIRS=[['r','→'],['l','←'],['d','↓'],['u','↑'],['o','⤵']];
+const DIRS=[['r','→'],['l','←'],['d','↓'],['u','↑'],['o','⤵'],['m','✳']];
 const dsel=$('#dsel');DIRS.forEach(d=>dsel.add(new Option(d[1],d[0])));
 function setDir(d,save){
   DIR=d;dsel.value=d;stage.dataset.dir=d;
-  if(root)render(()=>selFocus()||fitTarget());
+  if(d=='m'&&root){let f=0;root.c.forEach(s=>{if(s.open){if(f)s.open=false;f=1}})}
+  if(root)render(()=>d=='m'?fitTarget():selFocus()||fitTarget());
   if(save){try{localStorage.setItem('mmdir',d)}catch(e){}}
 }
 dsel.onchange=e=>setDir(e.target.value,true);
@@ -1229,7 +1279,7 @@ fillSel();
 $('#sel').onchange=e=>{const i=+e.target.value;root.c.forEach(s=>{s.open=false});
   if(i<0)render(fitTarget);
   else{const s=root.c[i];s.open=true;s.c.forEach(c=>c.open=false);
-    render(()=>{const k=Math.min(1,Math.max(.6,T.k));return camFor(s,k,DIR=='l'?view.clientWidth-20-box.w*k:20,DIR=='u'?view.clientHeight-20-box.h*k:20,true)})}};
+    render(DIR=='m'?fitTarget:()=>{const k=Math.min(1,Math.max(.6,T.k));return camFor(s,k,DIR=='l'?view.clientWidth-20-box.w*k:20,DIR=='u'?view.clientHeight-20-box.h*k:20,true)})}};
 let lw=view.clientWidth;addEventListener('resize',()=>{if(Math.abs(view.clientWidth-lw)>30){lw=view.clientWidth;fit()}});
 {const d=$('#mmd');$('#mmk').onclick=()=>{d.showModal();d.querySelector('.mb').scrollTop=0};$('#mmx').onclick=()=>d.close();
  d.addEventListener('click',e=>{if(e.target===d)d.close()})}
