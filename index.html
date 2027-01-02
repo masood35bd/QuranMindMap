@@ -156,10 +156,14 @@ footer .fbtn{background:var(--bg)}
 .n b{font-weight:700}
 .comment-mark{cursor:help;display:inline-block;min-width:1.35em;text-align:center;margin-inline-start:4px;padding:1px 7px;border:1.5px solid #287a68;border-radius:99px;background:#d8f3e8;color:#145c4b;font-weight:800;line-height:1.5;box-sizing:border-box}
 /* নড়ানো যায় এমন প্রসঙ্গকথা বক্স (# চিহ্নের জন্য) */
-.nt{position:absolute;left:0;top:0;width:230px;box-sizing:border-box;background:#fff4dc;color:#000;border:1.5px solid #c58b32;border-radius:10px;padding:6px 10px 8px;box-shadow:0 4px 14px rgba(0,0,0,.18);font:400 13.5px/1.6 var(--fh);cursor:grab;touch-action:none;user-select:none;z-index:25;display:none}
+/* নড়ানো ও চওড়া-ছোট করা যায় এমন প্রসঙ্গকথা বক্স (# চিহ্নের জন্য), কথার বেলুনের মতো লেজসহ */
+.nt{position:absolute;left:0;top:0;width:230px;box-sizing:border-box;color:#000;padding:7px 12px 9px;font:400 13.5px/1.6 var(--fh);cursor:grab;touch-action:none;user-select:none;z-index:25;display:none;filter:drop-shadow(0 3px 6px rgba(0,0,0,.18))}
+.nt>.bub{position:absolute;left:0;top:0;width:1px;height:1px;overflow:visible;z-index:-1}
+.nt>.bub path{fill:#fff8e6;stroke:#c58b32;stroke-width:1.6;stroke-linejoin:round}
 .nt::before{content:attr(data-h);display:block;font-weight:800;color:#8a5a12;font-size:12px;margin-bottom:2px}
-.nt.drag{cursor:grabbing;box-shadow:0 8px 22px rgba(0,0,0,.28)}
-.nlk{fill:none;stroke:#c58b32;stroke-width:1.6;stroke-dasharray:4 4}
+.nt>.nrz{position:absolute;top:8px;bottom:8px;right:-5px;width:10px;cursor:ew-resize;border-radius:5px}
+.nt:hover>.nrz{background:rgba(197,139,50,.45)}
+.nt.drag{cursor:grabbing;filter:drop-shadow(0 6px 12px rgba(0,0,0,.3))}
 #stage.nonote .nt{display:none!important}
 #ctip{position:fixed;display:none;z-index:10;max-width:min(380px,calc(100vw - 16px));max-height:50vh;overflow:auto;background:#fff4dc;color:#000;border:1.5px solid #c58b32;border-radius:12px;padding:10px 14px;box-shadow:0 8px 24px rgba(0,0,0,.25);font:400 15px/1.75 var(--fh);white-space:pre-wrap}#ctip:before{content:attr(data-h);display:block;font:700 12px var(--fb);color:#9a5b12;margin-bottom:4px}
 #lng{white-space:nowrap}
@@ -554,22 +558,35 @@ const NOTE_SID=new Set([113]); // যেসব সূরায় # এর প�
 let NOTEO={};try{NOTEO=JSON.parse(localStorage.getItem('mmNote')||'{}')}catch(e){}
 const saveNote=()=>{try{localStorage.setItem('mmNote',JSON.stringify(NOTEO))}catch(e){}};
 /* প্রসঙ্গকথা বক্স বসানো ও বক্স থেকে নোড পর্যন্ত ড্যাশ রেখা; প্রতি ফ্রেমে links() থেকে ডাকা হয় */
-function notes(L){let p='';const placed=[];
+function bubble(w,h,tx,ty){ // কথার বেলুন: গোল কোণের বক্স + নোডের দিকে লেজ (বক্সের নিজস্ব স্থানাঙ্কে)
+  const r=10,hb=9,cl=(v,a,b)=>Math.max(a,Math.min(b,v));
+  let side=ty>h?'b':ty<0?'t':tx<0?'l':'r';
+  const bx=cl(tx,r+hb+2,w-r-hb-2),by=cl(ty,r+hb+2,h-r-hb-2);
+  const T=side=='t'?`L${bx-hb} 0L${tx} ${ty}L${bx+hb} 0`:'',R=side=='r'?`L${w} ${by-hb}L${tx} ${ty}L${w} ${by+hb}`:'',
+    B=side=='b'?`L${bx+hb} ${h}L${tx} ${ty}L${bx-hb} ${h}`:'',Lf=side=='l'?`L0 ${by+hb}L${tx} ${ty}L0 ${by-hb}`:'';
+  return `M${r} 0${T}L${w-r} 0Q${w} 0 ${w} ${r}${R}L${w} ${h-r}Q${w} ${h} ${w-r} ${h}${B}L${r} ${h}Q0 ${h} 0 ${h-r}${Lf}L0 ${r}Q0 0 ${r} 0Z`}
+function notes(L){const placed=[];
   all.forEach(n=>{if(n.nt&&!L.includes(n))n.nt.style.display='none'});
   L.forEach(n=>{const b=n.nt;if(!b)return;
     if(n.el.style.display=='none'||!n.co){b.style.display='none';return}
-    b.style.display='block';const bw=b.offsetWidth,bh=b.offsetHeight,k=n._pa+'|'+LD,o=NOTEO[k];
+    b.style.display='block';const w0=NOTEO['w:'+n._pa];b.style.width=(w0||230)+'px';
+    const bw=b.offsetWidth,bh=b.offsetHeight,k=n._pa+'|'+LD,o=NOTEO[k];
     let x,y;
     if(o){x=n.cx+o[0];y=n.cy+o[1]}
-    else{x=n.cx+n.ww+36;y=n.cy+n.hh/2-bh/2;
-      for(let t=0;t<6;t++){let hit=0;L.forEach(q=>{if(q!==n&&q.cx!==undefined&&q.el.style.display!='none'&&x<q.cx+q.ww+20&&x+bw>q.cx-20&&y<q.cy+q.hh&&y+bh>q.cy){x=q.cx+q.ww+28;hit=1}});if(!hit)break}
-      placed.forEach(q=>{if(x<q[0]+q[2]&&x+bw>q[0]&&y<q[1]+q[3]+10&&y+bh+10>q[1])y=q[1]+q[3]+10})}
+    else{ // নিজের বক্সের উপরে; অন্য বক্স/প্রসঙ্গকথায় পড়লে আরো উপরে
+      x=n.cx+Math.min(24,Math.max(0,n.ww-bw));y=n.cy-bh-18;
+      if(!n.nh)for(let t=0;t<12;t++){let hit=0;
+        L.forEach(q=>{if(q!==n&&q.cx!==undefined&&q.el.style.display!='none'&&x<q.cx+q.ww+12&&x+bw>q.cx-12&&y<q.cy+q.hh+6&&y+bh>q.cy-6){x=q.cx+q.ww+16;hit=1}});
+        placed.forEach(q=>{if(x<q[0]+q[2]+10&&x+bw+10>q[0]&&y<q[1]+q[3]+8&&y+bh+8>q[1]){x=q[0]+q[2]+14;hit=1}});
+        if(!hit)break}}
     placed.push([x,y,bw,bh]);
     b.style.transform=`translate(${Math.round(x)}px,${Math.round(y)}px)`;b.style.opacity=Math.min(1,n.co*2.5);
-    const ax=n.cx+n.ww/2,ay=n.cy+n.hh/2,cx=Math.max(x,Math.min(ax,x+bw)),cy=Math.max(y,Math.min(ay,y+bh));
-    const sx=cx<n.cx?n.cx:cx>n.cx+n.ww?n.cx+n.ww:ax,sy=cx>=n.cx&&cx<=n.cx+n.ww?(cy<n.cy?n.cy:n.cy+n.hh):ay;
-    p+=`<path class="nlk" style="opacity:${Math.min(1,n.co*2.5)}" d="M${sx} ${sy}L${cx} ${cy}"/>`});
-  return p}
+    // লেজের মাথা: নোডের যে কিনারা বক্সের সবচেয়ে কাছে
+    const mx=x+bw/2,my=y+bh/2;let tx,ty;
+    if(my<n.cy||my>n.cy+n.hh){tx=Math.max(n.cx+14,Math.min(n.cx+n.ww-14,mx));ty=my<n.cy?n.cy:n.cy+n.hh}
+    else{ty=n.cy+n.hh/2;tx=mx<n.cx?n.cx:n.cx+n.ww}
+    const d=bubble(bw,bh,tx-x,ty-y);if(b._d!==d){b._d=d;b.firstChild.firstChild.setAttribute('d',d)}});
+  return ''}
 let OPENSET=null; // ভাষা বদলের সময় যে নোডগুলো খোলা ছিল
 function load(){
   stage.querySelectorAll('.n,.nt').forEach(e=>e.remove());all=[];
@@ -587,7 +604,7 @@ function load(){
     if(n.ref){const b=document.createElement('em');b.textContent=n.ref;b.dataset.r=n.ref;el.append(b)}
     if(n.c.length){n.tg=document.createElement('i');n.tg.className='tg';el.append(n.tg)}
     {const rz=document.createElement('div');rz.className='rz';el.append(rz)}
-    if(n.cm&&n.text.includes('#')&&NOTE_SID.has(n.sid)){const b=document.createElement('div');b.className='nt';b.dataset.h=TR('প্রসঙ্গকথা');b.textContent=n.cm;b._n=n;n.nt=b;FRAG.append(b)}
+    if(n.cm&&n.text.includes('#')&&NOTE_SID.has(n.sid)){const b=document.createElement('div');b.className='nt';b.dataset.h=TR('প্রসঙ্গকথা');b.innerHTML='<svg class="bub"><path/></svg><div class="nrz"></div>';b.append(n.cm);b._n=n;n.nt=b;FRAG.append(b)}
     el.style.display='none';FRAG.append(el);all.push(n);
     n.c.forEach((c,j)=>build(c,n,d+1,d==0?165:d==1?(150+j*360/n.c.length)%360:hue));
   })(root,null,0,150);
@@ -655,7 +672,9 @@ function render(cam){
   V.forEach(n=>{n.el.style.display='';n.el.style.pointerEvents=''});
   V.forEach(n=>{n.ww=n.el.offsetWidth;n.hh=n.el.offsetHeight;n.el.classList.toggle('open',n.open);if(n.tg)n.tg.textContent=n.open?'−':NB(n.c.length)});
   if(LD=='m')layoutM(S0,V);else{
-  const VERT=LD=='d'||LD=='u',OW=n=>VERT?n.ww:n.hh,OH=LD=='o',DP=n=>VERT?n.hh:n.ww,GC=VERT?14:GY,GD=VERT?46:GX;
+  /* প্রসঙ্গকথা বক্স নিজের বক্সের উপরে বসবে, তাই ডান/বাম ধাঁচে তার জন্য উপরে জায়গা রাখা হয় */
+  V.forEach(n=>{n.nh=0;if(n.nt&&(LD=='r'||LD=='l')&&!NOTEO[n._pa+'|'+LD]){const b=n.nt;b.style.width=(NOTEO['w:'+n._pa]||230)+'px';b.style.display='block';n.nh=b.offsetHeight+24}});
+  const VERT=LD=='d'||LD=='u',OW=n=>VERT?n.ww:n.hh+n.nh,OH=LD=='o',DP=n=>VERT?n.hh:n.ww,GC=VERT?14:GY,GD=VERT?46:GX;
   // ৪র্থ ধাপ (সূরার সন্তানের সন্তান) থেকে নিচে-সাজানো মোডে সন্তানদের মোট উচ্চতা
   const blkH=n=>{let t=0;(function w(m){if(m.open)m.c.forEach(c=>{t+=c.hh+GY;w(c)})})(n);return t};
   const CR=n=>OW(n)+(OH&&n.d==2&&n.open&&n.c.length?blkH(n):0);
@@ -669,7 +688,7 @@ function render(cam){
     u=Math.max(u,n.u+CR(n)+GC);
   })(root);
   V.forEach(n=>{n.v=n.p?n.p.v+DP(n.p)+GD:0;dm=Math.max(dm,n.v+DP(n))});
-  V.forEach(n=>{const v=LD=='l'||LD=='u'?dm-n.v-DP(n):n.v;if(VERT){n.x=n.u;n.y=v}else{n.x=v;n.y=n.u}});
+  V.forEach(n=>{const v=LD=='l'||LD=='u'?dm-n.v-DP(n):n.v;if(VERT){n.x=n.u;n.y=v}else{n.x=v;n.y=n.u+n.nh}});
   box=VERT?{w:u+14,h:dm}:{w:dm+14,h:u};
   if(OH){ // ৪র্থ ধাপ থেকে: সন্তানরা পিতার নিচে, সামান্য ডানে সরিয়ে একটির নিচে আরেকটি
     V.forEach(A=>{if(A.d!=2||!A.open||!A.c.length)return;
@@ -1325,13 +1344,17 @@ let lw=view.clientWidth;addEventListener('resize',()=>{if(Math.abs(view.clientWi
 {const d=$('#mmd');$('#mmk').onclick=()=>{d.showModal();d.querySelector('.mb').scrollTop=0};$('#mmx').onclick=()=>d.close();
  d.addEventListener('click',e=>{if(e.target===d)d.close()})}
 /* প্রসঙ্গকথা বক্স টেনে সরানো; ডাবল-ক্লিকে আগের জায়গায় */
+const relink=()=>links(all.filter(q=>q.el.style.display!=='none'));
 stage.addEventListener('pointerdown',e=>{const b=e.target.closest('.nt');if(!b)return;e.stopPropagation();e.preventDefault();
-  const n=b._n,k=n._pa+'|'+LD,m=/translate\((-?[\d.]+)px,\s*(-?[\d.]+)px/.exec(b.style.transform),x0=+m[1],y0=+m[2],px=e.clientX,py=e.clientY;
+  const n=b._n,k=n._pa+'|'+LD,m=/translate\((-?[\d.]+)px,\s*(-?[\d.]+)px/.exec(b.style.transform),x0=+m[1],y0=+m[2],px=e.clientX,py=e.clientY,w0=b.offsetWidth,rz=e.target.closest('.nrz');
   b.setPointerCapture(e.pointerId);b.classList.add('drag');
-  const mv=ev=>{NOTEO[k]=[x0+(ev.clientX-px)/T.k-n.cx,y0+(ev.clientY-py)/T.k-n.cy];links(all.filter(q=>q.el.style.display!=='none'))};
+  const mv=ev=>{if(rz)NOTEO['w:'+n._pa]=Math.round(Math.max(120,Math.min(600,w0+(ev.clientX-px)/T.k)));
+    else NOTEO[k]=[x0+(ev.clientX-px)/T.k-n.cx,y0+(ev.clientY-py)/T.k-n.cy];
+    if(rz&&!NOTEO[k])NOTEO[k]=[x0-n.cx,y0-n.cy];relink()};
   const up=()=>{b.classList.remove('drag');b.removeEventListener('pointermove',mv);b.removeEventListener('pointerup',up);b.removeEventListener('pointercancel',up);saveNote()};
   b.addEventListener('pointermove',mv);b.addEventListener('pointerup',up);b.addEventListener('pointercancel',up)},true);
-stage.addEventListener('dblclick',e=>{const b=e.target.closest('.nt');if(!b)return;e.stopPropagation();delete NOTEO[b._n._pa+'|'+LD];saveNote();links(all.filter(q=>q.el.style.display!=='none'))});
+/* ডাবল-ক্লিকে প্রসঙ্গকথা বক্স আগের জায়গা ও মাপে */
+stage.addEventListener('dblclick',e=>{const b=e.target.closest('.nt');if(!b)return;e.stopPropagation();const n=b._n;delete NOTEO[n._pa+'|'+LD];delete NOTEO['w:'+n._pa];saveNote();relink()});
 load();updEa();
 /* শুরুতে: পেজ রিফ্রেশ করলে আগে বাছাই করা সূরা ও তার খোলা নোড আগের মতো থাকে; না থাকলে সূরা ফাতিহা, সব নোড খোলা, পর্দায় ফিট */
 function fitSub(n){let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;vis(n).forEach(d=>{x0=Math.min(x0,d.x);x1=Math.max(x1,d.x+d.ww);y0=Math.min(y0,d.y);y1=Math.max(y1,d.y+d.hh)});
