@@ -1298,8 +1298,16 @@ let lw=view.clientWidth;addEventListener('resize',()=>{if(Math.abs(view.clientWi
 {const d=$('#mmd');$('#mmk').onclick=()=>{d.showModal();d.querySelector('.mb').scrollTop=0};$('#mmx').onclick=()=>d.close();
  d.addEventListener('click',e=>{if(e.target===d)d.close()})}
 load();updEa();
-/* শুরুতে একটু বেশি জুম (উপরের বাম কোণ ঠিক রেখে) */
-if(T.k<.6&&DIR=='r'){T.k=.6;apply()}
+/* শুরুতে: পেজ রিফ্রেশ করলে আগে বাছাই করা সূরা ও তার খোলা নোড আগের মতো থাকে; না থাকলে সূরা ফাতিহা, সব নোড খোলা, পর্দায় ফিট */
+function fitSub(n){let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;vis(n).forEach(d=>{x0=Math.min(x0,d.x);x1=Math.max(x1,d.x+d.ww);y0=Math.min(y0,d.y);y1=Math.max(y1,d.y+d.hh)});
+  const cw=view.clientWidth,ch=view.clientHeight,k=Math.max(.2,Math.min(1.2,(cw-32)/(x1-x0),(ch-32)/(y1-y0)));
+  return{k,x:(cw-(x1-x0)*k)/2-x0*k,y:(ch-(y1-y0)*k)/2-y0*k}}
+(function start(){let st=null;try{st=JSON.parse(sessionStorage.getItem('mmState')||'null')}catch(e){}
+  const rs=st&&st.sel>=0&&root.c[st.sel]?st:null,i=rs?rs.sel:Math.max(0,SURAHS.findIndex(s=>s.id==1)),sr=root.c[i];if(!sr)return;
+  if(rs&&rs.open){const O=new Set(rs.open);all.forEach(n=>{if(n.d>=1)n.open=O.has(n._pa)});sr.open=true}
+  else{root.c.forEach(s=>s.open=false);(function o(n){n.open=true;n.c.forEach(o)})(sr)}
+  $('#sel').value=i;updEa();render(()=>fitSub(sr))})();
+addEventListener('pagehide',()=>{try{sessionStorage.setItem('mmState',JSON.stringify({sel:+$('#sel').value,open:all.filter(n=>n.open&&n.d>=1).map(n=>n._pa)}))}catch(e){}});
 
 /* ===== ভাষা পরিবর্তন ===== */
 const I18N=new WeakMap(),MMBN=$('#mmd .mb').innerHTML;
