@@ -673,8 +673,10 @@ function render(cam){
   V.forEach(n=>{n.ww=n.el.offsetWidth;n.hh=n.el.offsetHeight;n.el.classList.toggle('open',n.open);if(n.tg)n.tg.textContent=n.open?'−':NB(n.c.length)});
   if(LD=='m')layoutM(S0,V);else{
   /* প্রসঙ্গকথা বক্স নিজের বক্সের উপরে বসবে, তাই ডান/বাম ধাঁচে তার জন্য উপরে জায়গা রাখা হয় */
-  V.forEach(n=>{n.nh=0;if(n.nt&&(LD=='r'||LD=='l')&&!NOTEO[n._pa+'|'+LD]){const b=n.nt;b.style.width=(NOTEO['w:'+n._pa]||230)+'px';b.style.display='block';n.nh=b.offsetHeight+24}});
-  const VERT=LD=='d'||LD=='u',OW=n=>VERT?n.ww:n.hh+n.nh,OH=LD=='o',DP=n=>VERT?n.hh:n.ww,GC=VERT?14:GY,GD=VERT?46:GX;
+  V.forEach(n=>{n.nh=n.nb=0;if(n.nt&&(LD=='r'||LD=='l')){const b=n.nt;b.style.width=(NOTEO['w:'+n._pa]||230)+'px';b.style.display='block';
+    const bh=b.offsetHeight,o=NOTEO[n._pa+'|'+LD],top=o?o[1]:-bh-18; // প্রসঙ্গকথা বক্স যেখানেই থাকুক (উপরে/নিচে), তার জন্য জায়গা রাখা
+    n.nh=Math.max(0,6-top);n.nb=Math.max(0,top+bh+6-n.hh)}});
+  const VERT=LD=='d'||LD=='u',OW=n=>VERT?n.ww:n.hh+n.nh+n.nb,OH=LD=='o',DP=n=>VERT?n.hh:n.ww,GC=VERT?14:GY,GD=VERT?46:GX;
   // ৪র্থ ধাপ (সূরার সন্তানের সন্তান) থেকে নিচে-সাজানো মোডে সন্তানদের মোট উচ্চতা
   const blkH=n=>{let t=0;(function w(m){if(m.open)m.c.forEach(c=>{t+=c.hh+GY;w(c)})})(n);return t};
   const CR=n=>OW(n)+(OH&&n.d==2&&n.open&&n.c.length?blkH(n):0);
@@ -738,7 +740,7 @@ function fit(){Object.assign(T,fitTarget());apply()}
 function camFor(n,k,x,y,center){
   const H=view.clientHeight,Wd=view.clientWidth,L=vis(n),V2=LD=='d'||LD=='u',far=LD=='l'||LD=='u';
   let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;
-  L.forEach(d=>{x0=Math.min(x0,d.x);x1=Math.max(x1,d.x+Math.max(d.ww,d.nh&&d.nt?d.nt.offsetWidth+24:0));y0=Math.min(y0,d.y-(d.nh||0));y1=Math.max(y1,d.y+d.hh)});
+  L.forEach(d=>{x0=Math.min(x0,d.x);x1=Math.max(x1,d.x+Math.max(d.ww,d.nh&&d.nt?d.nt.offsetWidth+24:0));y0=Math.min(y0,d.y-(d.nh||0));y1=Math.max(y1,d.y+d.hh+(d.nb||0))});
   const ax=(lo,hi,size,off,ctr,isFar,nlo,nhi)=>{
     let a=lo*k+off,b=hi*k+off;
     if(b-a>size-32)off+=isFar?size-16-b:16-a;
@@ -853,9 +855,8 @@ function selFocus(){const i=+$('#sel').value,s=root.c[i];if(!(i>=0)||!s)return n
   if((x1-x0)*k>cw-40||LD=='r'||LD=='l'||LD=='o')x=(LD=='l'?cw-20-x1*k:20-x0*k); /* পাশাপাশি বিন্যাসে সূরা পর্দার বাম দিকে */
   if((y1-y0)*k>ch-40&&DIR=='u')y=ch-20-y1*k;
   return{x,y,k}}
-/* ফিট: সরানো বক্স ও প্রসঙ্গকথা বক্স আবার নিজ নিজ জায়গায় সাজিয়ে (প্রস্থ ঠিক রেখে) সব যাতে একে অপরের উপর না পড়ে দেখা যায়; ↺ দিয়ে ফেরানো যায় */
-$('#ft').onclick=()=>{const nk=Object.keys(NOTEO).filter(k=>k.endsWith('|'+LD)),mo=ADJ.o[LD]&&Object.keys(ADJ.o[LD]).length;
-  if(nk.length||mo){pushUndo();delete ADJ.o[LD];nk.forEach(k=>delete NOTEO[k]);saveAdj();saveNote()}
+/* ফিট: সরানো বক্সগুলো (প্রস্থ ঠিক রেখে) আবার সাজানো, প্রসঙ্গকথা বক্স যেখানে রাখা আছে সেখানেই থাকে, আর বক্সগুলো সেগুলোর জন্য জায়গা ছেড়ে বসে; ↺ দিয়ে ফেরানো যায় */
+$('#ft').onclick=()=>{if(ADJ.o[LD]&&Object.keys(ADJ.o[LD]).length){pushUndo();delete ADJ.o[LD];saveAdj()}
   render(()=>selFocus()||fitTarget())};
 const cc=()=>[view.clientWidth/2,view.clientHeight/2];
 
@@ -1315,7 +1316,7 @@ try{const sf=localStorage.getItem('bnfont2'),k=FONTS.findIndex(f=>f[1]&&f[1]==sf
   b.onclick=()=>{ARR=!ARR;view.classList.toggle('arr',ARR);b.classList.toggle('on',ARR);b.setAttribute('aria-pressed',String(ARR));r.hidden=u.hidden=!ARR};
   /* ↺ = শেষ পরিবর্তন বাতিল (একটি একটি করে); ✕ = সব পরিবর্তন মুছে ফেলা (এটিও ↺ দিয়ে ফেরানো যায়) */
   u.onclick=()=>{if(!UNDO.length)return;const z=JSON.parse(UNDO.pop());if(z.ADJ){ADJ=z.ADJ;NOTEO=z.NOTEO||{};saveNote()}else ADJ=z;u.disabled=!UNDO.length;redo()};
-  r.onclick=()=>{if(!confirm(TR('সব বক্সের অবস্থান ও প্রস্থ আগের মতো করবেন?')))return;pushUndo();ADJ={w:{},o:{}};redo()};
+  r.onclick=()=>{if(!confirm(TR('সব বক্সের অবস্থান ও প্রস্থ আগের মতো করবেন?')))return;pushUndo();ADJ={w:{},o:{}};NOTEO={};saveNote();redo()}; // প্রসঙ্গকথা বক্সসহ সব আগের মতো
 })();
 
 /* "সব খুলুন/সব বন্ধ" ও জুম গ্রুপের বর্ডারের প্রস্থ সমান রাখা (ভাষা/ফন্ট/পর্দা বদলালেও) */
@@ -1360,7 +1361,7 @@ stage.addEventListener('pointerdown',e=>{const b=e.target.closest('.nt');if(!b)r
 stage.addEventListener('dblclick',e=>{const b=e.target.closest('.nt');if(!b)return;e.stopPropagation();const n=b._n;delete NOTEO[n._pa+'|'+LD];delete NOTEO['w:'+n._pa];saveNote();relink()});
 load();updEa();
 /* শুরুতে: পেজ রিফ্রেশ করলে আগে বাছাই করা সূরা ও তার খোলা নোড আগের মতো থাকে; না থাকলে সূরা ফাতিহা, সব নোড খোলা, পর্দায় ফিট */
-function fitSub(n){let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;vis(n).forEach(d=>{x0=Math.min(x0,d.x);x1=Math.max(x1,d.x+d.ww);y0=Math.min(y0,d.y-(d.nh||0));y1=Math.max(y1,d.y+d.hh)});
+function fitSub(n){let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;vis(n).forEach(d=>{x0=Math.min(x0,d.x);x1=Math.max(x1,d.x+d.ww);y0=Math.min(y0,d.y-(d.nh||0));y1=Math.max(y1,d.y+d.hh+(d.nb||0))});
   const cw=view.clientWidth,ch=view.clientHeight,k=Math.max(.2,Math.min(1.2,(cw-32)/(x1-x0),(ch-32)/(y1-y0)));
   return{k,x:(cw-(x1-x0)*k)/2-x0*k,y:(ch-(y1-y0)*k)/2-y0*k}}
 (function start(){let st=null;try{st=JSON.parse(sessionStorage.getItem('mmState')||'null')}catch(e){}
