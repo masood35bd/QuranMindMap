@@ -155,6 +155,12 @@ footer .fbtn{background:var(--bg)}
 
 .n b{font-weight:700}
 .comment-mark{cursor:help;display:inline-block;min-width:1.35em;text-align:center;margin-inline-start:4px;padding:1px 7px;border:1.5px solid #287a68;border-radius:99px;background:#d8f3e8;color:#145c4b;font-weight:800;line-height:1.5;box-sizing:border-box}
+/* নড়ানো যায় এমন প্রসঙ্গকথা বক্স (# চিহ্নের জন্য) */
+.nt{position:absolute;left:0;top:0;width:230px;box-sizing:border-box;background:#fff4dc;color:#000;border:1.5px solid #c58b32;border-radius:10px;padding:6px 10px 8px;box-shadow:0 4px 14px rgba(0,0,0,.18);font:400 13.5px/1.6 var(--fh);cursor:grab;touch-action:none;user-select:none;z-index:25;display:none}
+.nt::before{content:attr(data-h);display:block;font-weight:800;color:#8a5a12;font-size:12px;margin-bottom:2px}
+.nt.drag{cursor:grabbing;box-shadow:0 8px 22px rgba(0,0,0,.28)}
+.nlk{fill:none;stroke:#c58b32;stroke-width:1.6;stroke-dasharray:4 4}
+#stage.nonote .nt{display:none!important}
 #ctip{position:fixed;display:none;z-index:10;max-width:min(380px,calc(100vw - 16px));max-height:50vh;overflow:auto;background:#fff4dc;color:#000;border:1.5px solid #c58b32;border-radius:12px;padding:10px 14px;box-shadow:0 8px 24px rgba(0,0,0,.25);font:400 15px/1.75 var(--fh);white-space:pre-wrap}#ctip:before{content:attr(data-h);display:block;font:700 12px var(--fb);color:#9a5b12;margin-bottom:4px}
 #lng{white-space:nowrap}
 .sb{width:118px}.sb #lng{flex:1;min-width:0;height:28px;padding:0 4px;font-size:12px;background:var(--panel)}.sb{position:relative}.qw{position:relative;display:flex}.qw input{flex:1}.sb #cnt{position:absolute;right:8px;top:0;bottom:0;display:flex;align-items:center;font-size:13px;color:var(--mut);pointer-events:none;flex:none;min-width:0;background:none}.sb #cnt.none{color:#c62828}.sb input.hasc{padding-right:44px}.sb input::-webkit-search-cancel-button{display:none}
@@ -544,9 +550,29 @@ const saveAdj=()=>{try{Object.keys(ADJ.w).length||Object.values(ADJ.o).some(o=>O
 const setW=n=>{const w=ADJ.w[n._pa],st=n.el.style;if(w){st.width=w+'px';st.maxWidth='none';st.boxSizing='border-box'}else{st.width=st.boxSizing='';st.maxWidth=n.d>=2?'calc('+W(n.d)+'px*var(--nbw,1))':W(n.d)+'px'}};
 const UNDO=[],pushUndo=()=>{UNDO.push(JSON.stringify(ADJ));if(UNDO.length>100)UNDO.shift();const u=document.getElementById('fund');if(u)u.disabled=false};
 const offOf=n=>{const o=ADJ.o[LD];return o&&o[n._pa]||null};
+const NOTE_SID=new Set([113]); // যেসব সূরায় # এর প্রসঙ্গকথা ম্যাপের উপর বক্সে দেখানো হয় (পরীক্ষামূলক)
+let NOTEO={};try{NOTEO=JSON.parse(localStorage.getItem('mmNote')||'{}')}catch(e){}
+const saveNote=()=>{try{localStorage.setItem('mmNote',JSON.stringify(NOTEO))}catch(e){}};
+/* প্রসঙ্গকথা বক্স বসানো ও বক্স থেকে নোড পর্যন্ত ড্যাশ রেখা; প্রতি ফ্রেমে links() থেকে ডাকা হয় */
+function notes(L){let p='';const placed=[];
+  all.forEach(n=>{if(n.nt&&!L.includes(n))n.nt.style.display='none'});
+  L.forEach(n=>{const b=n.nt;if(!b)return;
+    if(n.el.style.display=='none'||!n.co){b.style.display='none';return}
+    b.style.display='block';const bw=b.offsetWidth,bh=b.offsetHeight,k=n._pa+'|'+LD,o=NOTEO[k];
+    let x,y;
+    if(o){x=n.cx+o[0];y=n.cy+o[1]}
+    else{x=n.cx+n.ww+36;y=n.cy+n.hh/2-bh/2;
+      for(let t=0;t<6;t++){let hit=0;L.forEach(q=>{if(q!==n&&q.cx!==undefined&&q.el.style.display!='none'&&x<q.cx+q.ww+20&&x+bw>q.cx-20&&y<q.cy+q.hh&&y+bh>q.cy){x=q.cx+q.ww+28;hit=1}});if(!hit)break}
+      placed.forEach(q=>{if(x<q[0]+q[2]&&x+bw>q[0]&&y<q[1]+q[3]+10&&y+bh+10>q[1])y=q[1]+q[3]+10})}
+    placed.push([x,y,bw,bh]);
+    b.style.transform=`translate(${Math.round(x)}px,${Math.round(y)}px)`;b.style.opacity=Math.min(1,n.co*2.5);
+    const ax=n.cx+n.ww/2,ay=n.cy+n.hh/2,cx=Math.max(x,Math.min(ax,x+bw)),cy=Math.max(y,Math.min(ay,y+bh));
+    const sx=cx<n.cx?n.cx:cx>n.cx+n.ww?n.cx+n.ww:ax,sy=cx>=n.cx&&cx<=n.cx+n.ww?(cy<n.cy?n.cy:n.cy+n.hh):ay;
+    p+=`<path class="nlk" style="opacity:${Math.min(1,n.co*2.5)}" d="M${sx} ${sy}L${cx} ${cy}"/>`});
+  return p}
 let OPENSET=null; // ভাষা বদলের সময় যে নোডগুলো খোলা ছিল
 function load(){
-  stage.querySelectorAll('.n').forEach(e=>e.remove());all=[];
+  stage.querySelectorAll('.n,.nt').forEach(e=>e.remove());all=[];
   root={t:TR('আল-কুরআন'),c:SURAHS.map(s=>{const top=s.tree,r=top.length>1&&!top[0].c.length?{t:top[0].t,e:top[0].e,img:top[0].img,c:top.slice(1)}:top[0];r.sid=s.id;return r})};
   const FRAG=document.createDocumentFragment();
   (function build(n,p,d,hue){
@@ -561,6 +587,7 @@ function load(){
     if(n.ref){const b=document.createElement('em');b.textContent=n.ref;b.dataset.r=n.ref;el.append(b)}
     if(n.c.length){n.tg=document.createElement('i');n.tg.className='tg';el.append(n.tg)}
     {const rz=document.createElement('div');rz.className='rz';el.append(rz)}
+    if(n.cm&&n.text.includes('#')&&NOTE_SID.has(n.sid)){const b=document.createElement('div');b.className='nt';b.dataset.h=TR('প্রসঙ্গকথা');b.textContent=n.cm;b._n=n;n.nt=b;FRAG.append(b)}
     el.style.display='none';FRAG.append(el);all.push(n);
     n.c.forEach((c,j)=>build(c,n,d+1,d==0?165:d==1?(150+j*360/n.c.length)%360:hue));
   })(root,null,0,150);
@@ -593,7 +620,7 @@ function links(L){
   let p='';
   if(LD=='m'){L.forEach(n=>{const q=n.p;if(!q||n.d<2)return;
       p+=`<path class="br" style="--hue:${n.hue};opacity:${Math.min(1,n.co*2.5,q.co*2.5)}" d="${branch(n,q,.1+.9*n.co)}"/>`});
-    svg.innerHTML=p;updateBar();return}
+    svg.innerHTML=p+notes(L);updateBar();return}
   L.forEach(n=>{const q=n.p;if(!q)return;
     let x1,y1,x2,y2;const sc=.1+.9*n.co;
     if(LD=='o'&&n.d>=3){x1=q.cx+OOFF;y1=q.cy+q.hh;x2=n.cx;y2=n.cy+n.hh/2;
@@ -605,7 +632,7 @@ function links(L){
     const V2=LD=='d'||LD=='u',m=V2?(y1+y2)/2:(x1+x2)/2,
       d=V2?`M${x1} ${y1}C${x1} ${m} ${x2} ${m} ${x2} ${y2}`:`M${x1} ${y1}C${m} ${y1} ${m} ${y2} ${x2} ${y2}`;
     p+=`<path class="lk" style="--hue:${n.hue};opacity:${Math.min(1,n.co*2.5,q.co*2.5)}" d="${d}"/>`});
-  svg.innerHTML=p;updateBar();
+  svg.innerHTML=p+notes(L);updateBar();
 }
 function layoutM(S,V){
   V.forEach(n=>{n.side=0});
@@ -1297,6 +1324,14 @@ $('#sel').onchange=e=>{const i=+e.target.value;root.c.forEach(s=>{s.open=false})
 let lw=view.clientWidth;addEventListener('resize',()=>{if(Math.abs(view.clientWidth-lw)>30){lw=view.clientWidth;fit()}});
 {const d=$('#mmd');$('#mmk').onclick=()=>{d.showModal();d.querySelector('.mb').scrollTop=0};$('#mmx').onclick=()=>d.close();
  d.addEventListener('click',e=>{if(e.target===d)d.close()})}
+/* প্রসঙ্গকথা বক্স টেনে সরানো; ডাবল-ক্লিকে আগের জায়গায় */
+stage.addEventListener('pointerdown',e=>{const b=e.target.closest('.nt');if(!b)return;e.stopPropagation();e.preventDefault();
+  const n=b._n,k=n._pa+'|'+LD,m=/translate\((-?[\d.]+)px,\s*(-?[\d.]+)px/.exec(b.style.transform),x0=+m[1],y0=+m[2],px=e.clientX,py=e.clientY;
+  b.setPointerCapture(e.pointerId);b.classList.add('drag');
+  const mv=ev=>{NOTEO[k]=[x0+(ev.clientX-px)/T.k-n.cx,y0+(ev.clientY-py)/T.k-n.cy];links(all.filter(q=>q.el.style.display!=='none'))};
+  const up=()=>{b.classList.remove('drag');b.removeEventListener('pointermove',mv);b.removeEventListener('pointerup',up);b.removeEventListener('pointercancel',up);saveNote()};
+  b.addEventListener('pointermove',mv);b.addEventListener('pointerup',up);b.addEventListener('pointercancel',up)},true);
+stage.addEventListener('dblclick',e=>{const b=e.target.closest('.nt');if(!b)return;e.stopPropagation();delete NOTEO[b._n._pa+'|'+LD];saveNote();links(all.filter(q=>q.el.style.display!=='none'))});
 load();updEa();
 /* শুরুতে: পেজ রিফ্রেশ করলে আগে বাছাই করা সূরা ও তার খোলা নোড আগের মতো থাকে; না থাকলে সূরা ফাতিহা, সব নোড খোলা, পর্দায় ফিট */
 function fitSub(n){let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;vis(n).forEach(d=>{x0=Math.min(x0,d.x);x1=Math.max(x1,d.x+d.ww);y0=Math.min(y0,d.y);y1=Math.max(y1,d.y+d.hh)});
